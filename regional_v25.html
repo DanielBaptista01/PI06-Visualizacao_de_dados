@@ -1,0 +1,18 @@
+<div class="pi25-panel" id="pi25" aria-live="polite">
+  <div class="pi25-header"><div><span class="pi25-badge">NOVO · V2.5</span><h3>Recomendações por cenário local</h3>
+    <p>Selecione qualquer zona no mapa acima. Os preços de postos são agregados por <b>bairro declarado no cadastro ANP</b> e não representam toda a Zona OD. Compare modelos distintos sem fabricar vencedores.</p></div></div>
+  <div class="pi25-controls">
+    <label class="field">Nível de evidência para preços de bairro
+      <select id="pi25-evidence"><option value="conservador">Conservador · pelo menos 3 postos por combustível</option><option value="exploratorio">Exploratório · mostrar amostras pequenas com aviso</option></select>
+    </label>
+    <label class="field">Parcela da recarga elétrica em postos públicos (%)
+      <input id="pi25-public" type="number" min="0" max="100" step="5" value="0" inputmode="numeric" />
+    </label>
+  </div>
+  <div id="pi25-context" class="meta-note">Carregando evidências regionais…</div>
+  <div id="pi25-prices" class="pi25-pricegrid"></div>
+  <div id="pi25-winner" class="pi25-hero"></div>
+  <div class="pi25-recs" id="pi25-recs"></div>
+  <button type="button" id="pi25-apply-fin" class="btn">Usar os preços selecionados no simulador financeiro ↗</button>
+  <div class="pi25-disclaimer">Metodologia: resultados são <b>custos de energia simulados</b> para a mesma quilometragem, não lucro observado, preço FIPE local nem garantia de elegibilidade na Uber. A ANP registra bairros em texto, sem uma correspondência cartográfica certificada com a OD. Se não houver amostra suficiente, é usado o preço médio da capital; a ausência de ponto OCM não comprova ausência de recarga. Para avaliar aluguel, IPVA, pneus e demais custos, use o simulador completo da seção seguinte.</div>
+</div>

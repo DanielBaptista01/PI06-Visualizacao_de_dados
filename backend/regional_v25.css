@@ -1,0 +1,24 @@
+/* Extensão v2.5: toda a análise é visualizada sem impor mapas/valores inventados. */
+.pi25-panel{margin:20px 0 16px;padding:24px;background:linear-gradient(140deg,#142635,#102128);border:1px solid #41666d;border-radius:19px}
+.pi25-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.pi25-header h3{margin:3px 0 8px;font-size:24px}.pi25-header p{color:#aebfca;font-size:13px;max-width:750px;margin:0 0 10px}
+.pi25-badge{font-size:11px;background:#214139;color:#a4f4ca;padding:6px 10px;border-radius:20px;border:1px solid #407e68;font-weight:800}
+.pi25-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.pi25-controls .field{min-width:0}.pi25-controls input,.pi25-controls select{width:100%;min-width:0}
+.pi25-pricegrid,.pi25-recs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:13px 0}
+.pi25-price,.pi25-card{background:#0c1b29;border:1px solid #304b5a;border-radius:13px;padding:16px;min-width:0}
+.pi25-price small,.pi25-card small{display:block;font-size:11px;color:#9eb6c6;line-height:1.5}
+.pi25-price strong{display:block;color:#b5f6da;font-size:22px;letter-spacing:-.02em;margin:7px 0}
+.pi25-price p,.pi25-card p{font-size:12px;color:#a8bcc7;line-height:1.65;margin:7px 0 0}
+.pi25-card h4{font-size:15px;margin:6px 0;overflow-wrap:anywhere}
+.pi25-price .tag{color:#f8d49c;font-size:10px;font-weight:800}
+.pi25-card .pi25-value{font-size:23px;color:#c4f9df;font-weight:800;margin:9px 0}
+.pi25-option{display:flex;gap:6px;align-items:flex-start;justify-content:space-between;border-top:1px solid #263a4a;padding:9px 0;font-size:12px}
+.pi25-option button{border:1px solid #44786e;background:#193f39;color:#caffea;border-radius:8px;padding:7px 9px;white-space:nowrap}
+.pi25-option span{min-width:0;overflow-wrap:anywhere;padding-right:5px}
+.pi25-hero{border:1px solid #4a806b;background:#12352e;border-radius:14px;padding:17px;margin:16px 0}
+.pi25-hero strong{font-size:17px;color:#ceffe4;display:block;margin:6px 0}
+.pi25-hero p{color:#bfdbd0;font-size:12px;line-height:1.7;margin:0}
+.pi25-disclaimer{font-size:11px;line-height:1.8;color:#9eb4c0;border-left:2px solid #7296a6;padding-left:12px;margin-top:15px}
+@media(max-width:900px){.pi25-pricegrid,.pi25-recs{grid-template-columns:1fr 1fr}.pi25-recs .pi25-card:last-child{grid-column:1/-1}}
+@media(max-width:600px){.pi25-panel{padding:15px}.pi25-controls,.pi25-pricegrid,.pi25-recs{grid-template-columns:1fr}.pi25-recs .pi25-card:last-child{grid-column:auto}.pi25-header h3{font-size:19px}.pi25-price strong{font-size:19px}}
