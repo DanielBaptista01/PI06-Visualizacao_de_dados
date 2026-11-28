@@ -1,0 +1,57 @@
+<div class="pi26" id="pi26" aria-label="Comparador completo de veículos por cenário territorial">
+ <div class="pi26-top">
+  <div><span class="pi26-tag">V2.6 · SIMULAÇÃO POR TODAS AS ZONAS OD DA CAPITAL</span><h3>Qual carro compensa nesta simulação?</h3><p>Selecione uma das 343 zonas no mapa acima. Cada área recebe um <b>perfil hipotético demonstrativo</b>, editável. Os modelos e vencedores resultam das contas, não de nomes fixados por bairro.</p></div>
+  <span class="pi26-flag" id="pi26-area">São Paulo capital</span>
+ </div>
+ <div class="pi26-evidence" id="pi26-evidence">INMETRO · Consumo | ANP · Preços amostrados | FIPE · Referência de compra | OD 2023 · Contexto territorial</div>
+ <div class="pi26-layout">
+  <div class="pi26-config">
+   <div class="pi26-row">
+    <label>Perfil da simulação <select id="pi26-profile-mode"><option value="auto">Automático por zona · perfis didáticos</option><option value="manual">Escolher perfil manualmente</option></select></label>
+    <label>Perfil hipotético <select id="pi26-profile"><option value="compacto">Baixa quilometragem · compacto</option><option value="rodagem">Alta quilometragem · recarga doméstica</option><option value="hibrido">Intermediário · híbrido de contrato</option><option value="aluguel">Aluguel demonstrativo competitivo</option><option value="flex">Flex com custo fixo reduzido</option><option value="diverso">Alternativas de maior porte</option></select></label>
+   </div>
+   <p id="pi26-profile-note" class="pi26-note"></p>
+   <div class="pi26-row pi26-row-3">
+    <label>Regime do veículo<select id="pi26-regime"><option value="proprio">Próprio · depreciação hipotética</option><option value="alugado">Alugado · mensalidade hipotética</option></select></label>
+    <label>Km por mês<input id="pi26-km" type="number" min="100" max="30000" step="100" value="3000" /></label>
+    <label>Recebimento líquido da plataforma (R$/mês)<input id="pi26-receita" type="number" min="0" max="150000" step="100" value="8000" /></label>
+   </div>
+   <div class="pi26-row pi26-row-3">
+    <label>Gasolina (R$/L)<input id="pi26-gas" type="number" min="0.01" max="30" step="0.01" /></label>
+    <label>Etanol (R$/L)<input id="pi26-eth" type="number" min="0.01" max="30" step="0.01" /></label>
+    <label>Recarga pública (%)<input id="pi26-public" type="range" min="0" max="100" step="5" value="30" /><small id="pi26-public-n">30%</small></label>
+   </div>
+   <div class="pi26-row pi26-row-3">
+    <label>Manutenção (R$/km)<input id="pi26-maint" type="number" min="0" max="10" step="0.01" value="0.10" /></label>
+    <label>Pneus (R$/km)<input id="pi26-tires" type="number" min="0" max="10" step="0.01" value="0.03" /></label>
+    <label>Seguro + impostos + reparos + outros (R$/mês)<input id="pi26-common" type="number" min="0" max="30000" step="50" value="550" /></label>
+   </div>
+   <details class="pi26-details"><summary>Personalizar custos de cada tecnologia</summary>
+    <p>Os valores abaixo são de <b>depreciação estimada ou aluguel hipotético</b>, por tecnologia, antes das diferenças entre modelos. Eles não são cotações FIPE nem ofertas de locadoras.</p>
+    <div class="pi26-row pi26-row-3">
+      <label>Base gasolina/flex (R$/mês)<input id="pi26-fixed-gas" type="number" min="0" max="40000" step="50" /></label>
+      <label>Base híbrido (R$/mês)<input id="pi26-fixed-hyb" type="number" min="0" max="40000" step="50" /></label>
+      <label>Base elétrico (R$/mês)<input id="pi26-fixed-ev" type="number" min="0" max="40000" step="50" /></label>
+    </div>
+   </details>
+   <div class="pi26-costline" id="pi26-costline"></div>
+   <div class="pi26-actions"><button id="pi26-restore" type="button" class="btn">Restaurar hipótese da região</button><button id="pi26-apply" type="button" class="btn primary">Levar escolhido ao simulador completo ↗</button><button id="pi26-copy" type="button" class="btn">Copiar resumo</button></div>
+  </div>
+  <div class="pi26-result" aria-live="polite">
+   <span class="pi26-tag">MELHOR RESULTADO ECONÔMICO HIPOTÉTICO</span>
+   <h4 id="pi26-winner-name">Escolha uma zona</h4>
+   <div class="pi26-kpis"><div><small>Saldo simulado/mês</small><strong id="pi26-winner-profit">—</strong></div><div><small>Custo total/mês</small><strong id="pi26-winner-cost">—</strong></div></div>
+   <p class="pi26-because" id="pi26-winner-why">—</p>
+   <p id="pi26-uncertainty" class="pi26-note"></p>
+   <span id="pi26-verdict" class="pi26-tag">HIPÓTESE, NÃO LUCRO OBSERVADO</span>
+  </div>
+ </div>
+ <div class="pi26-pricegrid" id="pi26-prices"></div>
+ <h4 class="pi26-subhead">Melhores alternativas por tecnologia · a escolha muda com as premissas</h4>
+ <div id="pi26-category" class="pi26-category"></div>
+ <div class="pi26-extra">
+  <details><summary>FIPE: consultar preços de compra, sem correspondência automática</summary><p>A FIPE é uma referência nacional por modelo/ano/versão. Verifique manualmente o código e a versão. A busca abaixo não altera o ranking automaticamente.</p><label>Pesquisar no arquivo FIPE parcial de 2026<input id="pi26-fipe-search" type="search" placeholder="Ex.: Onix, Corolla, 2024" /></label><div id="pi26-fipe-results"></div></details>
+  <details><summary>Aluguel Uber Match: comparar ofertas documentadas</summary><p>Ofertas coletadas em 2026 podem ter sido alteradas ou retiradas. Nenhuma oferta é vinculada automaticamente a um registro INMETRO; para usá-la no cálculo, valide a configuração no simulador completo.</p><div id="pi26-offers"></div></details>
+  <details><summary>Como foi calculado? Metodologia, origem e limites</summary><p><b>Saldo hipotético = recebimento editado − (energia INMETRO ajustada aos preços + manutenção + pneus + despesas mensais comuns + custo mensal presumido de posse/aluguel).</b> O preço do combustível usa a referência municipal ANP ou amostra textual de bairro com pelo menos três postos distintos. O valor de recarga pública é uma referência setorial, não preço do posto selecionado. Os custos de posse, a quilometragem e o recebimento são hipóteses didáticas.</p><p><b>Perfis por zona:</b> o exemplo automático distribui seis perfis demonstrativos usando identificadores OD. Isso <b>não é inferência do comportamento real dos motoristas</b>, nem medição de receita local. A variação entre zonas demonstra sensibilidade e deve ser apresentada como simulação. Não há vinculação comprovada FIPE/INMETRO/Uber, nem elegibilidade garantida na plataforma. Não usar esses rankings como recomendação comercial.</p></details>
+ </div>
+</div>

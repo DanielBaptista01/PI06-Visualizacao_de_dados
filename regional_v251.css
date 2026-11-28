@@ -22,3 +22,16 @@
 .pi25-disclaimer{font-size:11px;line-height:1.8;color:#9eb4c0;border-left:2px solid #7296a6;padding-left:12px;margin-top:15px}
 @media(max-width:900px){.pi25-pricegrid,.pi25-recs{grid-template-columns:1fr 1fr}.pi25-recs .pi25-card:last-child{grid-column:1/-1}}
 @media(max-width:600px){.pi25-panel{padding:15px}.pi25-controls,.pi25-pricegrid,.pi25-recs{grid-template-columns:1fr}.pi25-recs .pi25-card:last-child{grid-column:auto}.pi25-header h3{font-size:19px}.pi25-price strong{font-size:19px}}
+
+/* v2.5.1 — permitir seleção direta de modelos e exemplos financeiros identificados. */
+.pi25-select-label{display:block;font-size:11px;color:#b2c8d5;margin:16px 0 5px;font-weight:700}
+.pi25-card select{display:block;width:100%;max-width:100%;min-width:0;padding:10px;color:#e6f7f2;border:1px solid #4a7469;border-radius:9px;background:#102838}
+.pi25-current{border-left:2px solid #6dc8ad;padding-left:11px;margin:11px 0!important}
+.pi25-demo{margin:20px 0 14px;border:1px solid #4a6072;border-radius:13px;background:#142332;padding:17px}
+.pi25-demo>b{font-size:15px;color:#d7eee9}.pi25-demo p{color:#b2c7d4;font-size:12px;line-height:1.7;margin:7px 0}
+.pi25-demo-buttons{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.pi25-demo-buttons button{background:#1b4550;color:#e2fcf4;border:1px solid #458579;border-radius:9px;padding:10px 13px;font-weight:700;font-size:12px}
+.pi25-demo-buttons button:hover,.pi25-demo-buttons button:focus-visible{background:#28616b}
+#pi25-demo-state{color:#ffdda6;font-size:11px}
+@media(max-width:600px){.pi25-demo{padding:13px}.pi25-demo-buttons{display:grid;grid-template-columns:1fr 1fr}.pi25-demo-buttons button{white-space:normal}}
+@media(max-width:355px){.pi25-demo-buttons{grid-template-columns:1fr}}

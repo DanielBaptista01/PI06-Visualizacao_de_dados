@@ -1,6 +1,6 @@
 <div class="pi25-panel" id="pi25" aria-live="polite">
-  <div class="pi25-header"><div><span class="pi25-badge">NOVO · V2.5</span><h3>Recomendações por cenário local</h3>
-    <p>Selecione qualquer zona no mapa acima. Os preços de postos são agregados por <b>bairro declarado no cadastro ANP</b> e não representam toda a Zona OD. Compare modelos distintos sem fabricar vencedores.</p></div></div>
+  <div class="pi25-header"><div><span class="pi25-badge">CORREÇÃO · V2.5.1</span><h3>Recomendações por cenário local</h3>
+    <p>Selecione uma zona no mapa e compare modelos diferentes. O destaque usa agora <b>os três carros que você efetivamente escolheu</b>, não sempre o mesmo BYD. Preços ANP por bairro textual não equivalem a média por Zona OD.</p></div></div>
   <div class="pi25-controls">
     <label class="field">Nível de evidência para preços de bairro
       <select id="pi25-evidence"><option value="conservador">Conservador · pelo menos 3 postos por combustível</option><option value="exploratorio">Exploratório · mostrar amostras pequenas com aviso</option></select>
@@ -11,6 +11,17 @@
   </div>
   <div id="pi25-context" class="meta-note">Carregando evidências regionais…</div>
   <div id="pi25-prices" class="pi25-pricegrid"></div>
+  <section class="pi25-demo" aria-label="Exemplos de resultados econômicos hipotéticos">
+    <b>Teste por que o vencedor pode mudar</b>
+    <p>Exemplos didáticos para <strong>3.000 km/mês</strong> e recebimento hipotético de <strong>R$ 8.000/mês</strong>. Os três valores de "demais despesas" são hipóteses escolhidas apenas para demonstrar resultados diferentes, <strong>não vêm dos bairros ou de motoristas observados</strong>.</p>
+    <div class="pi25-demo-buttons" id="pi25-example-buttons">
+      <button type="button" data-pi25-demo="gas">Exemplo: gasolina/flex vence</button>
+      <button type="button" data-pi25-demo="hyb">Exemplo: híbrido vence</button>
+      <button type="button" data-pi25-demo="ev">Exemplo: elétrico vence</button>
+      <button type="button" data-pi25-demo="clear">Limpar hipóteses</button>
+    </div>
+    <p id="pi25-demo-state" role="status">Sem demais custos completos: a classificação considera APENAS ENERGIA.</p>
+  </section>
   <div id="pi25-winner" class="pi25-hero"></div>
   <div class="pi25-recs" id="pi25-recs"></div>
   <button type="button" id="pi25-apply-fin" class="btn">Usar os preços selecionados no simulador financeiro ↗</button>

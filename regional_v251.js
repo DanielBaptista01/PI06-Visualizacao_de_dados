@@ -1,4 +1,4 @@
-/* PI06 v2.5: recomendação CONDICIONAL, nunca inferir lucro de motorista por zona. */
+/* PI06 v2.5.1: modelo realmente selecionado, exemplos econômicos auditáveis; nenhum ranking é inferido de lucro real por zona. */
 (() => {
   'use strict';
   const p = document.getElementById('pi25');
@@ -15,6 +15,7 @@
   const types = [['gas','Gasolina'],['hyb','Híbrido'],['ev','Elétrico']];
   const name = e => [e.marca_inmetro,e.modelo_inmetro,e.versao_inmetro,e.modalidade].filter(Boolean).join(' · ');
   let candidates = {};
+  let demoActive = null;
 
   function selection(){
     const z = (typeof decisionZone === 'undefined') ? null : decisionZone;
@@ -100,8 +101,26 @@
       candidates[key]=list;
       const top=list.slice(0,3);
       if (!top.length){cards.push(`<div class="pi25-card"><small>${html(caps[key])}</small><p>Sem modalidade INMETRO comparável para o cenário atual.</p></div>`);continue;}
-      selected.push({key,group,...top[0]});
-      cards.push(`<div class="pi25-card"><small>${html(caps[key])} · menor custo energético nesta categoria</small><h4>${html(name(top[0].vehicle))}</h4><div class="pi25-value">${moneyV(top[0].mensal)} <span style="font-size:11px">/mês</span></div><small>${moneyV(top[0].perKm)} por km, ${Math.round(km).toLocaleString('pt-BR')} km/mês</small><p>Escolha outra versão no comparador principal ou experimente uma das alternativas:</p>`+
+      // A v2.5 anterior sempre comparava top[0], mesmo quando a pessoa escolhia outro carro.
+      // Agora o vencedor é calculado a partir da VERSÃO QUE ESTÁ SELECIONADA no comparador original.
+      const main=$p('decision-'+key);
+      const current=(typeof energy!=='undefined'?energy:[]).find(e=>e.grupo_interface===group&&simKey(e)===main?.value);
+      const currentCost=current?computeEnergy(current,gas,eth,publicShare):null;
+      const chosen=currentCost!==null&&currentCost>0 ? {vehicle:current,perKm:currentCost,mensal:currentCost*km} : top[0];
+      selected.push({key,group,...chosen});
+      // Modelos únicos para percorrer a base (pelo menor custo energético de cada modelo).
+      // Mantém também a versão atualmente escolhida, mesmo que não seja a mais eficiente.
+      const choices=[...list];
+      if(!choices.some(x=>simKey(x.vehicle)===simKey(chosen.vehicle)))choices.unshift(chosen);
+      const opts=choices.map(v=>`<option value="${html(simKey(v.vehicle))}" ${simKey(v.vehicle)===simKey(chosen.vehicle)?'selected':''}>${html(name(v.vehicle))} · ${moneyV(v.mensal)}/mês</option>`).join('');
+      cards.push(`<div class="pi25-card"><small>${html(caps[key])} · menor gasto energético encontrado nessa categoria</small>
+        <h4>${html(name(top[0].vehicle))}</h4><div class="pi25-value">${moneyV(top[0].mensal)} <span style="font-size:11px">/mês</span></div>
+        <small>${moneyV(top[0].perKm)} por km, ${Math.round(km).toLocaleString('pt-BR')} km/mês</small>
+        <label class="pi25-select-label" for="pi25-model-${key}">Escolha um modelo para a comparação geral</label>
+        <select id="pi25-model-${key}" data-pi25-select="${key}" aria-label="Selecionar veículo ${html(caps[key])}">${opts}</select>
+        <p class="pi25-current"><b>Modelo selecionado:</b> ${html(name(chosen.vehicle))}<br>
+          <b>Energia estimada:</b> ${moneyV(chosen.mensal)}/mês.</p>
+        <p>Três exemplos de menor energia nesta categoria:</p>`+
         top.map((v,i)=>`<div class="pi25-option"><span>${i+1}. ${html(name(v.vehicle))}<br><small>${moneyV(v.mensal)} em energia</small></span><button type="button" data-pi25-group="${key}" data-pi25-i="${i}">Comparar</button></div>`).join('')+`</div>`);
     }
     $p('pi25-recs').innerHTML=cards.join('');
@@ -109,8 +128,9 @@
     const revenue = num($p('decision-revenue')?.value);
     const confirmed = Boolean($p('decision-confirm')?.checked);
     const allExtra = selected.length===3 && selected.every(x => {
-      const v=num($p('decision-'+x.key+'-extra')?.value);
-      return v !== null && v>=0;
+      const raw=$p('decision-'+x.key+'-extra')?.value?.trim();
+      const v=num(raw);
+      return raw!=='' && v!==null && v>=0;
     });
     const full = confirmed && allExtra && revenue!==null && revenue>=0 && revenue<=150000;
     const measured = selected.map(x => ({...x, total:x.mensal+(num($p('decision-'+x.key+'-extra')?.value)||0)}));
@@ -122,10 +142,48 @@
       ? 'Nenhum ponto OCM encontrado na zona no snapshot; isso NÃO prova ausência de recarga.'
       : `${Math.round(chargers)} ponto(s) OCM cadastrado(s) na zona (não significa disponibilidade imediata).`;
     const caution = threshold===1 && localevidence ? 'ATENÇÃO: preços de bairro com amostra pequena, resultado exploratório.' :
-      gas.sample || eth.sample ? 'Preço de posto agrupado por rótulo de bairro, sem geolocalização à Zona OD.' : 'Preço municipal utilizado por falta de amostra local suficiente.';
+      gas.sample || eth.sample ? 'Preços de postos agrupados por rótulo de bairro, sem geolocalização à Zona OD.' : 'Preço municipal utilizado por falta de amostra local suficiente.';
+    $p('pi25-demo-state').textContent=demoActive?
+      'EXEMPLO DIDÁTICO ATIVO: demais despesas foram preenchidas como hipóteses ilustrativas (não observadas), iguais mesmo se você mudar a zona. Revise todos os campos.':
+      full?'CUSTOS DECLARADOS: comparação hipotética sob as despesas que você inseriu.':'Sem demais custos completos: a classificação considera APENAS ENERGIA.';
+    const reason=win?`${win.group} · ${name(win.vehicle)} foi a opção de menor ${full?'custo total declarado':'custo de energia estimado'} entre os três modelos SELECIONADOS. `+ (next?`Diferença para o segundo: ${moneyV((full?next.total-win.total:next.mensal-win.mensal))}/mês. `:''):'';
     $p('pi25-winner').innerHTML=win?
-      `<small>${full?'MAIOR RESULTADO HIPOTÉTICO · CUSTOS TOTAIS DECLARADOS':'MENOR GASTO DE ENERGIA SIMULADO · NÃO É O MAIOR LUCRO'}</small><strong>${html(win.group)} · ${html(name(win.vehicle))}</strong><p>${full?`Saldo estimado ${moneyV(revenue-win.total)}/mês, com energia ${moneyV(win.mensal)} e demais despesas declaradas ${moneyV(win.total-win.mensal)}. `:`${moneyV(win.mensal)} de energia estimada para ${Math.round(km).toLocaleString('pt-BR')} km/mês. `}${next?`Diferença para a próxima categoria: ${moneyV((full?next.total-win.total:next.mensal-win.mensal))} por mês. `:''}${html(caution)} ${html(chargerNotice)} ${full?'Resultado condicionado às despesas fornecidas; NÃO é lucro observado.':'Para simular o saldo depois de aluguel, FIPE, IPVA, seguro e outras despesas, use os campos extras e confirme os custos; eles não são imputados automaticamente.'} Não é homologação de veículo para Uber.</p>`:
-      '<strong>Sem veículos comparáveis nesta seleção.</strong><p>Revise o cenário energético e as entradas disponíveis.</p>';
+      `<small>${full?'MAIOR RESULTADO HIPOTÉTICO · CUSTOS DECLARADOS':'MENOR ENERGIA ENTRE OS 3 MODELOS SELECIONADOS · NÃO É MAIOR LUCRO'}</small>
+      <strong>${html(win.group)} · ${html(name(win.vehicle))}</strong>
+      <p>${html(reason)} ${full?`Saldo econômico hipotético ${moneyV(revenue-win.total)}/mês; energia ${moneyV(win.mensal)}/mês e outros custos ${moneyV(win.total-win.mensal)}/mês. `:`Energia ${moneyV(win.mensal)}/mês para ${Math.round(km).toLocaleString('pt-BR')} km/mês. `}
+      ${html(caution)} ${html(chargerNotice)} ${demoActive?'As demais despesas foram escolhidas para ilustrar um caso, não estimadas da região. ':''}${full?'Isso não é lucro observado.':'Preencha os demais gastos (aluguel, IPVA, seguro, manutenção, pneus, depreciação etc.) e confirme para comparar o resultado econômico.'} A região, sozinha, não define o carro vencedor. Elegibilidade Uber não confirmada.</p>`:
+      '<strong>Sem veículos comparáveis nesta seleção.</strong><p>Revise as entradas e os modelos disponíveis.</p>';
+  }
+  // Três exemplos REPRODUZÍVEIS de custo total; não são resultados geográficos medidos.
+  // Cada campo 'extra' cobre HIPOTETICAMENTE todos os custos além da energia.
+  function applyDemo(kind){
+    const examples={
+      gas:{gas:1500,hyb:2100,ev:3000},
+      hyb:{gas:1800,hyb:1600,ev:3000},
+      ev:{gas:1900,hyb:2100,ev:1700}
+    };
+    if(kind==='clear'){
+      demoActive=null;
+      $p('decision-confirm').checked=false;
+      types.forEach(([key])=>{$p('decision-'+key+'-extra').value='';});
+      update();return;
+    }
+    if(!examples[kind])return;
+    const patterns={gas:[['MOBI','LIKE','etanol'],['MOBI','','etanol']],hyb:[['KONA','','gasolina'],['CIVIC','','gasolina']],ev:[['DOLPHIN MINI','GL 5 EV','eletricidade'],['DOLPHIN MINI','','eletricidade']]};
+    const prefs={gas:patterns.gas,hyb:patterns.hyb,ev:patterns.ev};
+    const groups={gas:'Gasolina',hyb:'Híbrido',ev:'Elétrico'};
+    types.forEach(([key])=>{
+      const candidates=(typeof energy!=='undefined'?energy:[]).filter(e=>e.grupo_interface===groups[key]);
+      const pick=(prefs[key]||[]).map(p=>candidates.find(e=>norm(e.modelo_inmetro)===p[0]&&(!p[1]||norm(e.versao_inmetro)===p[1])&&norm(e.modalidade)===norm(p[2]))).find(Boolean);
+      if(pick){const dropdown=$p('decision-'+key);if(dropdown && [...dropdown.options].some(o=>o.value===simKey(pick)))dropdown.value=simKey(pick);}
+      $p('decision-'+key+'-extra').value=String(examples[kind][key]);
+    });
+    $p('decision-km').value='3000';
+    $p('decision-revenue').value='8000';
+    $p('pi25-public').value='0';
+    $p('decision-confirm').checked=true;
+    demoActive=kind;
+    update();
   }
   function choose(e){
     const btn=e.target.closest('button[data-pi25-group]');
@@ -137,14 +195,29 @@
     if (!select)return;
     select.value=simKey(v.vehicle);
     select.dispatchEvent(new Event('change',{bubbles:true}));
+    demoActive=null;
     update();
     if(typeof toast === 'function')toast('Versão carregada no comparador principal');
   }
   $p('pi25-recs').addEventListener('click',choose);
+  $p('pi25-recs').addEventListener('change', e=>{
+    const select=e.target.closest('select[data-pi25-select]');
+    if(!select)return;
+    const main=$p('decision-'+select.dataset.pi25Select);
+    if(!main || ![...main.options].some(x=>x.value===select.value))return;
+    main.value=select.value;
+    demoActive=null;
+    main.dispatchEvent(new Event('change',{bubbles:true}));
+    update();
+  });
+  $p('pi25-example-buttons').addEventListener('click',e=>{
+    const btn=e.target.closest('button[data-pi25-demo]');
+    if(btn)applyDemo(btn.dataset.pi25Demo);
+  });
   $p('pi25-evidence').addEventListener('change',update);
-  $p('pi25-public').addEventListener('input',update);
+  $p('pi25-public').addEventListener('input',()=>{demoActive=null;update()});
   ['decision-km','decision-revenue','decision-confirm','decision-gas-extra','decision-hyb-extra','decision-ev-extra','decision-region','decision-district','decision-search','decision-gas','decision-hyb','decision-ev','decision-layer'].forEach(id=>{
-    $p(id)?.addEventListener('input',()=>requestAnimationFrame(update));
+    $p(id)?.addEventListener('input',()=>{if(['decision-km','decision-revenue','decision-gas-extra','decision-hyb-extra','decision-ev-extra','decision-gas','decision-hyb','decision-ev'].includes(id))demoActive=null;requestAnimationFrame(update)});
     $p(id)?.addEventListener('change',()=>requestAnimationFrame(update));
   });
   // Seleção por clique no mapa também atualiza a recomendação, inclusive fora do filtro corrente.
