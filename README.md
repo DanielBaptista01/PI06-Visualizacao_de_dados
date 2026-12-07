@@ -1,121 +1,126 @@
 # PI06 — Visualização de Dados
 
-**Análise de custos de veículos e deslocamentos por aplicativo na Região Metropolitana de São Paulo (RMSP)**, com aprofundamento territorial no município de São Paulo. O produto final será uma narrativa interativa (*scrollytelling*) com mapa por município/distrito/zona OD e um comparador econômico de veículos a combustão/flex, híbridos e elétricos.
+## Mobilidade, energia e viabilidade econômica de veículos para motoristas de aplicativo em São Paulo
 
-> **Situação em 14/11/2026:** ETL das principais fontes, tabelas-mestras provisórias, motor econômico parametrizado e integração OD 2023 executados. **Ainda não** são produto final nem dados de lucro observado: correspondências entre versões FIPE–INMETRO seguem sem homologação individual, cenários de receita/custos podem estar incompletos e carga operacional no PostGIS/backend ainda não foi confirmada.
+Projeto Integrador desenvolvido por **Daniel Santos Batista** e **Isaías Maia de Oliveira**.
 
-## Onde está cada documento
+O projeto investiga a viabilidade econômica de diferentes tecnologias de veículos utilizados por motoristas de aplicativos, comparando veículos a combustão/flex, híbridos convencionais e elétricos.
 
-| Documento | Assunto |
-| --- | --- |
-| [ROADMAP.md](ROADMAP.md) | Etapas concluídas, pendentes e próximos marcos |
-| [docs/INVENTARIO_DADOS.md](docs/INVENTARIO_DADOS.md) | Arquivos, cobertura, fontes, temporalidade e granularidade |
-| [docs/METODOLOGIA_ECONOMICA.md](docs/METODOLOGIA_ECONOMICA.md) | Fórmulas, premissas, classificação dos dados e limitações |
-| [docs/OD2023_METODOLOGIA.md](docs/OD2023_METODOLOGIA.md) | Tratamento da OD 2023 e geometrias |
-| [docs/CENARIOS_ANALITICOS_E_BACKEND.md](docs/CENARIOS_ANALITICOS_E_BACKEND.md) | Indicadores, dimensões, joins válidos e contrato para o backend |
-| [docs/ARQUITETURA_DADOS.md](docs/ARQUITETURA_DADOS.md) | GitHub, Supabase Storage e PostGIS |
-| [docs/NAVEGACAO_MAPA_E_BACKEND.md](docs/NAVEGACAO_MAPA_E_BACKEND.md) | Navegação territorial proposta |
+A entrega visual é uma aplicação interativa em HTML, com mapas, indicadores de mobilidade, filtros territoriais e simuladores de custos.
 
-## Fontes e recortes
+**Versão de referência: v2.6**
 
-- **ANP:** preço de gasolina e etanol; referência local novembro/2026, com data semanal identificada.
-- **ANEEL:** tarifa da Enel SP e bandeira; tarifa base **sem tributos** no cenário atual.
-- **INMETRO/PBEV:** consumo e versão de veículos; preservar a tecnologia e a unidade física.
-- **FIPE:** valores por marca, modelo, versão e ano; catálogo **parcial** em novembro/2026.
-- **Uber:** regras de categorias/ano e ofertas Uber Match; associação por nome/ano é **candidata**, não elegibilidade definitiva.
-- **SENATRAN:** frota; diferentes arquivos possuem diferentes granularidades e não identificam veículos efetivamente usados pela Uber.
-- **OD 2023, Metrô:** viagens com `MODOPRIN=12` (táxi não convencional/aplicativo), peso `FE_VIA` e zonas. Não representa apenas Uber nem operação individual em 2026.
-- **IBGE / dados territoriais / GeoSampa:** referência municipal e eventual cruzamento com divisões da Prefeitura; não equiparar códigos ou limites sem validação.
-- **ABVE / Open Charge Map:** cenário de eletrificação e pontos de recarga, mantendo datas de levantamento e limitações de cobertura.
+## Objetivo e pergunta de pesquisa
 
-## Arquitetura
+A pergunta central do projeto é:
 
-```text
-RAW de fontes oficiais / páginas-snapshot ---> Object Storage S3 (imutável, SHA-256)
-                                                |
-                                          ETL Python
-                                                |
-                      dados_limpos -> dados_padronizados -> tabelas-mestras
-                                                |
-                                       PostgreSQL / PostGIS
-                                           /          \
-                                     analytics       metadata
-                                           \          /
-                                           API/backend
-                                                |
-                                    site com mapa + comparador
-```
+**Considerando os custos de utilização, energia, manutenção e propriedade, qual tecnologia ou modelo de veículo pode apresentar maior viabilidade econômica para um motorista de aplicativo na cidade de São Paulo?**
 
-**GitHub guarda código, SQL, configuração de exemplo e documentação**; arquivos RAW e snapshots grandes devem ser mantidos em Storage, após comprovação de integridade e possibilidade de reprodução.
+A análise considera custos de combustível ou eletricidade, manutenção, pneus, seguro, IPVA, licenciamento, depreciação e aluguel.
 
-## Ambiente e instalação (Windows PowerShell)
+Os resultados econômicos são simulações baseadas em parâmetros e hipóteses editáveis. Não representam lucros observados de motoristas reais.
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-Copy-Item .env.example .env
-```
+## Visualização
 
-Configure `.env` localmente com credenciais do banco, Storage e serviços necessários. **Nunca versionar `.env`, chaves, tokens, cookies ou checkpoints privados.** Se usar `.venv-2`, ative esse ambiente em vez de criar outro.
+O relatório interativo está disponível no arquivo:
 
-## Fluxo atual do pipeline
+`apresentacao_PI06_capital_v26.html`
 
-Execute **somente a etapa desejada**. Alguns passos exigem acesso aos RAW e à API, e novas coletas podem alterar a referência temporal.
+O visualizador reúne:
 
-```powershell
-# Extração/limpeza (RAW local ou Storage configurado)
-python extrair.py bases
+- Mapa interativo da Região Metropolitana de São Paulo.
+- Detalhamento territorial do município de São Paulo.
+- 343 zonas OD na capital e 96 distritos.
+- Indicadores de origem, destino e períodos do dia.
+- Comparação de tecnologias e consumo energético.
+- Simulador de custos e cenários econômicos.
+- Referências de eletropostos e informações sobre veículos.
 
-# Preparação das camadas por domínio
-python padronizar_bases.py
-python construir_tabelas_mestres.py --validar
-python construir_tabelas_mestres.py
+A Pesquisa Origem e Destino 2023 é utilizada como referência de mobilidade. Seus dados não representam exclusivamente viagens da Uber.
 
-# Consolidação FIPE × INMETRO × Uber (candidatos, sem homologação)
-python consolidar_pi06.py
+## Fontes de dados
 
-# Modelo econômico por versão INMETRO e perfis existentes
-python economia_completa_pi06.py
+Foram utilizadas bases públicas, portais oficiais e consultas a APIs, incluindo:
 
-# Integração OD 2023, usando microdados tratados
-python integrar_od2023.py --shape "ORIGEM_E_DESTINO_2023\002_SiteMetro Mapas_190225\Shape\Zonas_2023.shp" --sobrescrever
-```
+- **Metrô de São Paulo:** Pesquisa Origem e Destino 2023.
+- **ANP:** preços de gasolina e etanol.
+- **ANEEL:** tarifas de energia elétrica.
+- **SENATRAN:** dados da frota de veículos.
+- **FIPE:** preços de referência de veículos, consultados por API.
+- **INMETRO:** consumo e eficiência energética.
+- **Uber:** informações de categorias, modelos e referências de locação.
+- **Open Charge Map:** registros de pontos de recarga.
+- **IBGE, GeoSampa e ABVE:** referências territoriais e informações complementares.
 
-> `construir_tabela_mestra.py` é uma etapa de auditoria por veículo FIPE, diferente de `construir_tabelas_mestres.py` (camada por domínio). `integrar_geografia_od.py` agrega recortes e pontos geográficos adicionais, enquanto `integrar_od2023.py` gera dimensões e fatos de viagens. **Não excluir ou fundir scripts sem equivalência funcional testada.**
+As fontes possuem diferentes períodos de referência e periodicidades. Durante o desenvolvimento, foram incorporadas versões mais recentes quando disponibilizadas, com reprocessamento das tabelas utilizadas no projeto.
 
-### Testes permanentes
+## Metodologia
+
+O trabalho utiliza dados secundários já publicados. Não foram realizadas entrevistas ou pesquisas de campo com motoristas.
+
+O processo envolveu:
+
+1. Consulta e obtenção de dados nas fontes.
+2. Organização dos arquivos originais.
+3. Limpeza e padronização.
+4. Integração das informações compatíveis.
+5. Construção de tabelas e indicadores.
+6. Desenvolvimento de cenários econômicos.
+7. Geração da visualização interativa em HTML.
+
+A atualização das fontes não foi realizada continuamente em tempo real. Cada base foi consultada conforme sua disponibilidade e periodicidade.
+
+## Como abrir o relatório
+
+O relatório é um arquivo HTML. Para visualizá-lo, basta abrir:
+
+`apresentacao_PI06_capital_v26.html`
+
+Recomenda-se utilizar uma versão atualizada do Google Chrome, Microsoft Edge ou Firefox.
+
+## Como gerar novamente o visualizador
+
+Com Python instalado e as dependências necessárias disponíveis, abra o terminal na raiz do repositório e execute:
 
 ```powershell
-python -m unittest discover -v -p "test_*.py"
+python .\PI06_site_html_v26\preparar_site_offline.py --saida apresentacao_PI06_capital_v26.html
 ```
 
-Os testes sintéticos não substituem validações com os arquivos reais. Consulte [docs/PLANO_ORGANIZACAO_REPOSITORIO.md](docs/PLANO_ORGANIZACAO_REPOSITORIO.md) antes de mover entradas do pipeline.
+O comando utiliza os arquivos de dados e recursos esperados pelo gerador da versão 2.6.
 
-## Baseline de resultados reproduzidos pela equipe
+Caso alguma base ou dependência esteja ausente, o programa poderá interromper a geração e informar o arquivo necessário.
 
-| Camada | Resultado registrado | Ressalva |
-| --- | --- | --- |
-| FIPE | 1.903 registros válidos em novembro/2026 | Cobertura parcial de 6.954 combinações catalogadas (27,37%); não generalizar |
-| Matching | 1.284 FIPE com candidato INMETRO; 1.706 com algum ano Uber compatível | 0 versões FIPE–INMETRO homologadas automaticamente |
-| Simulação energética | 838 cenários por versão INMETRO e combustível/modalidade | Não vincular automaticamente a uma versão FIPE |
-| Economia motorista | 1.676 linhas, 2 perfis; 0 completos na execução inicial | Receita, IPVA individual e outros parâmetros sem preenchimento completo |
-| OD 2023 | 4.229 viagens amostrais modo 12; 1.041.875,01 viagens expandidas | Não são viagens Uber exclusivas |
-| Territorial | 527 zonas, 39 municípios, 343 zonas na capital e 96 distritos | GeoJSONs gerados; revisão cartográfica visual antes de publicar |
-
-## Banco e situação de publicação
-
-Os SQLs versionados estão em `db/001_init.sql` até `db/004_od2023_territorio.sql`. Eles **definem estruturas**, mas não comprovam carga de dados. Rodar `python database_utils.py init` aplica apenas o DDL inicial segundo a implementação atual. A importação das tabelas, criação de views analíticas e endpoints continuam pendentes.
+Para gerar uma versão de teste sem substituir a apresentação principal:
 
 ```powershell
-python infra_check.py
+python .\PI06_site_html_v26\preparar_site_offline.py --saida apresentacao_PI06_capital_v26_teste.html
 ```
 
-## O que falta
+Depois, abra o HTML gerado no navegador.
 
-1. **Higiene/arquitetura:** validar Storage e remover do Git os grandes CSVs reproduzíveis sem quebrar as dependências; manter os tests e manifests.
-2. **Documentação e cenários:** congelar baseline, montar visões analíticas separadas para mobilidade territorial e economia por veículo, com parametrização da receita e todos os estados de qualidade.
-3. **Backend:** carregar dimensões/fatos no PostGIS, disponibilizar consultas/GeoJSON, paginação, filtros e políticas de acesso.
-4. **Frontend:** mapa RMSP → município → distrito/zona, indicadores OD 2023 e comparador econômico; preservar a diferença entre dados históricos, referências e simulações.
+## Estrutura da documentação
 
-Veja [ROADMAP.md](ROADMAP.md) para os critérios de conclusão de cada etapa.
+| Documento | Conteúdo |
+|---|---|
+| `ROADMAP.md` | Etapas e situação final do projeto |
+| `LEIA_ME_V26.md` | Instruções e características do visualizador v2.6 |
+| `docs/INVENTARIO_DADOS.md` | Fontes, arquivos, períodos e granularidades |
+| `docs/METODOLOGIA_ECONOMICA.md` | Fórmulas, premissas e limitações econômicas |
+| `docs/OD2023_METODOLOGIA.md` | Tratamento da Pesquisa OD 2023 |
+| `docs/CENARIOS_ANALITICOS_E_BACKEND.md` | Organização dos indicadores e cenários |
+| `docs/ARQUITETURA_DADOS.md` | Estrutura e fluxo de dados |
+| `docs/NAVEGACAO_MAPA_E_BACKEND.md` | Funcionamento e navegação territorial |
+
+## Limitações importantes
+
+- A Pesquisa OD 2023 não representa exclusivamente viagens da Uber.
+- A frota da SENATRAN não representa a frota de motoristas de aplicativo.
+- Os dados de eletropostos representam registros consultados, não disponibilidade operacional em tempo real.
+- Os preços FIPE utilizados possuem cobertura parcial.
+- As correspondências entre versões FIPE e INMETRO devem ser verificadas antes de atribuir consumo a um veículo específico.
+- Os resultados financeiros são simulações, pois não existe uma amostra representativa de receitas e despesas reais de motoristas por zona.
+
+## Integrantes
+
+- Daniel Santos Batista
+- Isaías Maia de Oliveira

@@ -1,47 +1,84 @@
-# OD 2023 — método de construção territorial e indicadores
+# Pesquisa Origem e Destino 2023 — metodologia
 
-## Materiais da equipe
+## 1. Objetivo
 
-- `Corresp2017_2023_190225.xlsx`: **aba Divisão Administrativa**, linhas 8 a 534; contém 527 zonas, município, distrito e área. A aba `Municipios` fornece os códigos 1–39 usados na OD.
-- `Layout_BD_OD2023_190225.xlsx`: dicionário das variáveis dos microdados.
-- `Tabelas_Site_OD2023_REV_190225.xlsx`: tabelas publicadas; não é necessária para o ETL de viagens por modo, mas é referência de comparação agregada.
-- `dados_limpos/07_ORIGEM_DESTINO.csv`: microdados **filtrados** por `MODOPRIN=12` pelo pipeline já existente no GitHub. O novo script ainda confere o modo por segurança.
-- Shapefile OD `Zonas_2023.shp`: contém a geometria do zoneamento oficial 2023 e deve ser versionado em Storage como RAW, não num CSV de teste.
+A Pesquisa Origem e Destino 2023, disponibilizada pelo Metrô de São Paulo, foi utilizada para contextualizar os deslocamentos na Região Metropolitana de São Paulo e permitir a exploração territorial das viagens.
 
-## Dicionário e fórmulas
+A base fornece informações sobre deslocamentos, origens, destinos, horários e zonas.
 
-- `MODOPRIN = 12`: táxi não convencional/aplicativo, não uma amostra identificada exclusivamente como Uber.
-- `FE_VIA`: fator de expansão da viagem; viagens expandidas = `SUM(FE_VIA)` para registros válidos. **Não** contagem de condutores/veículos.
-- `ZONA_O`, `ZONA_D`: zonas OD da origem e destino (1–527). Não confundir com código IBGE municipal.
-- `MUNI_O`, `MUNI_D`: municípios na codificação OD 1–39; podem ser usados na conferência com o município da zona.
-- `H_SAIDA`: hora de saída; faixas: 0–5, 6–11, 12–17, 18–23; hora inválida/ausente constitui grupo próprio.
-- `DURACAO`: duração da viagem **em minutos**.
-- `DISTANCIA`: distância **em linha reta, em metros**. Exibição em km = `DISTANCIA / 1000`.
-- Médias por agrupamento: `SUM(valor * FE_VIA) / SUM(FE_VIA)` somente entre registros com a variável preenchida e válida.
+## 2. Recorte utilizado
 
-## QA e correção explicitada
+O projeto utiliza registros com:
 
-A zona **485**, identificada como Juquitiba, traz código `80` no campo de município da aba `Divisão Administrativa`; na aba `Municipios`, o código Juquitiba é `20`. Mantivemos o nome original da zona/município e corrigimos o código do **cadastro analítico** para `20`. Os dois códigos e a justificativa estão registrados na coluna `correcao_codigo_municipio` e no manifesto SHA-256. O RAW original não é alterado. A decisão pode ser reavaliada quando houver nova fonte oficial.
+`MODOPRIN = 12`
 
-Validação da referência preparada: **527** zonas únicas; **39** municípios; **343** zonas em São Paulo (município OD 36); **96** distritos da capital. O script impede processamento de dimensão que viole essas contagens.
+Esse código corresponde a táxi não convencional/aplicativo. Portanto, não identifica exclusivamente viagens realizadas pela Uber.
 
-## Sem inferências indevidas
+O fator `FE_VIA` é utilizado para representar a expansão estatística das viagens.
 
-1. Viagens OD 2023 ≠ corridas Uber observadas 2026. A OD permite falar em **deslocamentos declarados de táxi não convencional/aplicativo**.
-2. O fator de expansão de **pessoas/viagens** não é fluxo de carros nem receita do motorista.
-3. Não multiplicar `DISTANCIA` da OD diretamente por custo de rodagem como se fosse trajeto viário ou quilometragem total do motorista.
-4. Dados de combustíveis, energia, FIPE e parâmetros de motorista são, inicialmente, **cenários gerais**; só variam por zona se houver fonte geográfica real para a variável.
-5. Setores/zonas sem observação do modo 12 na amostra ficam com métricas nulas (sem observação), não demanda zero.
-6. Os limites criados por dissolve de zonas servem ao mapa panorâmico, mas não substituem a malha administrativa oficial. Zonas vinculadas a distrito por planilha podem exigir inspeção espacial ao sobrepor camada de distrito.
+A soma dos fatores de expansão representa estimativas de viagens, não uma contagem direta de motoristas ou veículos.
 
-## Integração futura no Supabase
+## 3. Organização territorial
 
-- Executar `db/004_od2023_territorio.sql` em ambiente controlado com backup.
-- Importar as dimensões usando `COPY` com colunas explícitas e respeitando restrições.
-- Importar as tabelas `fato_od_*`; converter GeoJSON a MultiPolygon EPSG:4326 no banco com validação PostGIS.
-- Implementar consultas: RMSP → município OD (39) → distrito de São Paulo (96) → zona (343 na capital). Mostrar indicadores apenas na granularidade real.
-- Integrar cenários econômicos como dimensão independente até existir espacialização validada de custos/receita.
+A referência geográfica possui:
 
-## Próximo ciclo: higiene de repositório
+- 527 zonas OD na Região Metropolitana.
+- 39 municípios.
+- 343 zonas OD no município de São Paulo.
+- 96 distritos na capital.
 
-Ao concluir a OD, comparar os scripts novos com os antigos e classificar arquivos: **essenciais**, **legados preservados**, **gerados por pipeline** e **RAW no Storage**. Atualizar `README.md`, `ROADMAP.md`, `docs/INVENTARIO_DADOS.md`, `docs/ARQUITETURA_DADOS.md`, issues e dicionário de campos. Remover outputs de teste do Git de forma seletiva e segura, não apagar checkpoints FIPE nem arquivos com proveniência.
+Os códigos municipais utilizados pela Pesquisa OD possuem codificação própria e não devem ser confundidos com códigos IBGE.
+
+## 4. Variáveis principais
+
+| Campo | Significado |
+|---|---|
+| `MODOPRIN` | Código do modo principal |
+| `FE_VIA` | Fator de expansão da viagem |
+| `ZONA_O` | Zona de origem |
+| `ZONA_D` | Zona de destino |
+| `MUNI_O` | Município de origem na codificação OD |
+| `MUNI_D` | Município de destino na codificação OD |
+| `H_SAIDA` | Horário de saída |
+| `DURACAO` | Duração da viagem em minutos |
+| `DISTANCIA` | Distância em linha reta, em metros |
+
+## 5. Faixas horárias
+
+Os horários são agrupados em quatro períodos:
+
+- Madrugada: 0h às 5h.
+- Manhã: 6h às 11h.
+- Tarde: 12h às 17h.
+- Noite: 18h às 23h.
+
+Registros com horários ausentes ou inválidos devem permanecer identificados como desconhecidos.
+
+## 6. Tratamento e validação
+
+O processamento envolve:
+
+1. Filtragem dos registros do modo principal utilizado.
+2. Conferência das zonas de origem e destino.
+3. Integração com a referência territorial.
+4. Organização das faixas horárias.
+5. Cálculo de indicadores ponderados pelo fator de expansão.
+6. Preparação das informações para mapas e gráficos.
+
+As médias ponderadas utilizam o fator de expansão somente entre registros com valores válidos para a variável analisada.
+
+## 7. Cuidados de interpretação
+
+- A Pesquisa OD 2023 não representa exclusivamente viagens Uber.
+- Viagens expandidas não equivalem à quantidade de motoristas.
+- Distâncias registradas em linha reta não correspondem necessariamente ao percurso realizado nas vias.
+- Uma zona sem registros na amostra não deve ser interpretada automaticamente como zona sem deslocamentos.
+- Dados OD 2023 e preços econômicos de 2026 possuem períodos diferentes.
+
+## 8. Utilização na visualização
+
+A base permite explorar origens, destinos, distribuição territorial e horários dos deslocamentos.
+
+O mapa possibilita navegar pela Região Metropolitana, pelos municípios, distritos e zonas OD, respeitando a granularidade das informações disponíveis.
+
+Os dados de mobilidade são apresentados separadamente dos cenários econômicos, evitando atribuir ganhos financeiros reais a regiões sem dados observados de receita.

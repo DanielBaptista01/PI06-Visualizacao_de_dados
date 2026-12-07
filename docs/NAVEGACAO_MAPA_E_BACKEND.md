@@ -1,32 +1,66 @@
-# Mapa interativo — hierarquia e comportamento para o frontend
+# Navegação do mapa interativo — PI06
 
-**Escopo geográfico:** RMSP com 39 municípios; foco no município São Paulo (ID OD 36), subdividido em 96 distritos e 343 zonas OD; as 184 zonas restantes pertencem aos outros 38 municípios. Existem 527 zonas no total.
+## 1. Objetivo
 
-## Interação sugerida
+O mapa interativo permite explorar os deslocamentos registrados na Pesquisa Origem e Destino 2023, observando sua distribuição territorial na Região Metropolitana de São Paulo.
 
-| Nível | Ação na interface | Conteúdo com fonte |
-| --- | --- | --- |
-| RMSP | Mostrar 39 municípios | Contorno oficial, nome, total de zonas OD; viagens OD agregadas por origem se presente |
-| Município | Clicar no município | Contorno e zonas próprias; no município de SP pode exibir distritos oficiais |
-| Distrito de SP | Clicar no distrito | Zonas associadas; métricas da OD por zona, sem inventar diferenças locais |
-| Zona OD | Clicar numa zona | Viagens expandidas por faixa, origem/destino e média de duração; distância em linha reta rotulada |
-| Comparador de carro | Escolher tecnologia/versão/perfil | Custo energético e gasto/lucro **hipotético**, variando por veículo e premissas, não por zona sem fonte própria |
+O foco de detalhamento é o município de São Paulo.
 
-**A fonte das viagens é OD 2023 (modo 12), não o log da Uber**. Não usar cor de mapa para ilustrar lucro de um motorista por zona se a receita por zona não foi medida. Indicadores econômicos gerais podem aparecer no painel lateral como cenários com destaque de que não são variações geográficas comprovadas.
+## 2. Organização territorial
 
-## Modelo da API (proposta, ainda não implementada)
+A estrutura geográfica utilizada possui:
 
-- `GET /api/od/municipios`
-- `GET /api/od/municipios/{municipio_od_id}/zonas`
-- `GET /api/od/municipios/36/distritos`
-- `GET /api/od/zonas/{zona_od_id}/indicadores?faixa_horaria=...`
-- `GET /api/od/zonas/{zona_od_id}/destinos?faixa_horaria=...`
-- `GET /api/economia/cenarios?tecnologia=Eletrico&perfil=proprio_base`
+- 39 municípios da Região Metropolitana.
+- 527 zonas OD no total.
+- 343 zonas OD no município de São Paulo.
+- 96 distritos na capital.
 
-Estas rotas são sugestões para a fase backend. Até lá, usar os CSVs e GeoJSONs apenas para prototipação.
+## 3. Navegação
 
-## Fontes para limites
+O usuário pode explorar o mapa por meio de:
 
-- Oficial canônica OD: Shape do Metrô 2023 (zonas, municípios, distritos).
-- Prefeitura/GeoSampa: subprefeituras e limites adicionais do município, devidamente versionados; não presumir que códigos/delimitações são os mesmos da OD.
-- Códigos do Metrô não devem ser misturados com códigos IBGE ou distritais da Prefeitura sem tabela de correspondência validada.
+1. Seleção de município.
+2. Seleção de região ou distrito.
+3. Seleção de zona OD.
+4. Consulta de origens e destinos.
+5. Aplicação de filtros de horário.
+6. Pesquisa e aproximação do mapa.
+
+Os filtros permitem observar diferentes recortes da mobilidade.
+
+## 4. Indicadores apresentados
+
+Conforme a disponibilidade dos dados, podem ser apresentados:
+
+- Viagens de origem.
+- Viagens de destino.
+- Fluxos entre zonas.
+- Distribuição por período do dia.
+- Indicadores de duração e distância.
+- Informações territoriais complementares.
+
+Os valores expandidos da Pesquisa OD são estimativas estatísticas, não contagens diretas de veículos.
+
+## 5. Interpretação
+
+A variável `MODOPRIN = 12` representa táxi não convencional/aplicativo, e não exclusivamente Uber.
+
+A distância disponibilizada na pesquisa é em linha reta, não necessariamente a distância percorrida pelas vias.
+
+Zonas sem observações na amostra não devem ser interpretadas automaticamente como zonas sem deslocamentos.
+
+## 6. Relação com o simulador econômico
+
+O mapa territorial e o simulador econômico possuem finalidades complementares.
+
+O primeiro apresenta informações de mobilidade observadas na Pesquisa OD 2023.
+
+O segundo permite comparar custos e resultados financeiros simulados a partir de parâmetros editáveis.
+
+A seleção de uma zona não significa que exista uma receita ou lucro real de motoristas medido naquela região.
+
+## 7. Observação técnica
+
+O relatório v2.6 utiliza visualização HTML, CSS e JavaScript.
+
+A documentação de possíveis endpoints e integrações com PostgreSQL/PostGIS representa uma arquitetura complementar, não uma API operacional obrigatória para abrir o relatório.
