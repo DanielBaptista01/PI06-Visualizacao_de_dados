@@ -13,7 +13,6 @@
 | [docs/METODOLOGIA_ECONOMICA.md](docs/METODOLOGIA_ECONOMICA.md) | Fórmulas, premissas, classificação dos dados e limitações |
 | [docs/OD2023_METODOLOGIA.md](docs/OD2023_METODOLOGIA.md) | Tratamento da OD 2023 e geometrias |
 | [docs/CENARIOS_ANALITICOS_E_BACKEND.md](docs/CENARIOS_ANALITICOS_E_BACKEND.md) | Indicadores, dimensões, joins válidos e contrato para o backend |
-| [docs/PLANO_ORGANIZACAO_REPOSITORIO.md](docs/PLANO_ORGANIZACAO_REPOSITORIO.md) | Arquivos a manter, dependências e migração para Storage |
 | [docs/ARQUITETURA_DADOS.md](docs/ARQUITETURA_DADOS.md) | GitHub, Supabase Storage e PostGIS |
 | [docs/NAVEGACAO_MAPA_E_BACKEND.md](docs/NAVEGACAO_MAPA_E_BACKEND.md) | Navegação territorial proposta |
 
